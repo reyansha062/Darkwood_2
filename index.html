@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Weird Town - Season 2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d20;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:24px 12px;background:linear-gradient(135deg,#101b40,#38145d,#11152e);border-bottom:2px solid #9d62ff}
+header h1{font-size:clamp(28px,6vw,48px);margin:5px;color:#d9baff;letter-spacing:3px}
+header p{color:#c9c6df;margin:8px}
+.container{max-width:1050px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+select,button{background:#20294a;color:white;border:1px solid #7354bd;border-radius:9px;padding:11px 14px;font-size:15px;cursor:pointer}
+button:hover,select:hover{background:#49317d}
+.scene{height:320px;position:relative;overflow:hidden;border-radius:18px;margin:18px 0;background:linear-gradient(#111a45 0%,#472b78 58%,#111c35 100%);border:2px solid #7354bd}
+.scene:before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#e8c8ff;opacity:.9;top:25px;right:15%;box-shadow:0 0 55px #b88aff}
+.stars{position:absolute;inset:0;background-image:radial-gradient(white 1px,transparent 1.5px);background-size:43px 37px;opacity:.7}
+.mountain{position:absolute;bottom:-55px;width:0;height:0;border-left:220px solid transparent;border-right:220px solid transparent;border-bottom:200px solid #141b3c}
+.m1{left:-90px}.m2{right:-100px;border-bottom-color:#20244a}
+.town{position:absolute;bottom:0;left:0;right:0;height:110px;background:#10172c;display:flex;justify-content:center;align-items:end;gap:9px}
+.house{width:65px;height:90px;background:#29375d;position:relative;border:2px solid #6c6ba4}
+.house:before{content:"";position:absolute;top:-30px;left:-7px;border-left:38px solid transparent;border-right:38px solid transparent;border-bottom:32px solid #704b9d}
+.house:after{content:"";position:absolute;width:12px;height:24px;background:#e3c46c;bottom:0;left:24px}
+.window{position:absolute;top:15px;left:9px;width:13px;height:15px;background:#ffe6a0;box-shadow:30px 0 #ffe6a0}
+.sceneEmoji{position:absolute;z-index:4;top:70px;left:50%;transform:translateX(-50%);font-size:85px;filter:drop-shadow(0 0 15px #c79aff);animation:float 3s infinite ease-in-out}
+@keyframes float{50%{transform:translate(-50%,-15px) rotate(4deg)}}
+.sceneLabel{position:absolute;bottom:118px;left:0;right:0;text-align:center;color:#fff;font-size:13px;letter-spacing:4px;text-shadow:0 2px 8px black;z-index:5}
+.sceneChars{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:14px;z-index:6;pointer-events:none;flex-wrap:wrap;padding:0 10px}
+.charSprite{display:flex;flex-direction:column;align-items:center;animation:charPop .35s ease,charBob 2.6s ease-in-out infinite}
+.charSprite:nth-child(2){animation-delay:.05s,.4s}
+.charSprite:nth-child(3){animation-delay:.1s,.8s}
+.charSprite:nth-child(4){animation-delay:.15s,1.2s}
+.charIcon{width:46px;height:74px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 4px 10px rgba(0,0,0,.85));line-height:1}
+.charIcon svg{width:100%;height:100%}
+.charName{font-size:11px;font-weight:bold;background:rgba(16,23,44,.9);border:1px solid #9d62ff;color:#e9d6ff;padding:2px 7px;border-radius:10px;margin-top:2px;letter-spacing:.5px}
+.charAction{font-size:9px;color:#ffd166;text-transform:uppercase;letter-spacing:1px;margin-top:1px;text-shadow:0 1px 4px #000}
+@keyframes charPop{from{transform:translateY(20px) scale(.7);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes charBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes charWalk{0%,100%{transform:translateX(-10px) translateY(0)}25%{transform:translateX(-3px) translateY(-5px)}50%{transform:translateX(10px) translateY(0)}75%{transform:translateX(3px) translateY(-5px)}}
+@keyframes charRun{0%,100%{transform:translateX(-18px) translateY(0) rotate(5deg)}25%{transform:translateX(-6px) translateY(-10px) rotate(8deg)}50%{transform:translateX(18px) translateY(0) rotate(-5deg)}75%{transform:translateX(6px) translateY(-10px) rotate(-8deg)}}
+@keyframes charPoint{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes charJump{0%,100%{transform:translateY(0) scaleY(1)}40%{transform:translateY(-20px) scaleY(1.06)}60%{transform:translateY(-18px) scaleY(1.04)}}
+@keyframes charFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes armPoint{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(-78deg)}}
+@keyframes legSwingA{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+@keyframes legSwingB{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+.charIcon svg rect{transform-box:fill-box}
+.charSprite.pose-walk{animation:charPop .3s ease,charWalk 2.6s ease-in-out infinite}
+.charSprite.pose-run{animation:charPop .25s ease,charRun 1.1s ease-in-out infinite}
+.charSprite.pose-point{animation:charPop .3s ease,charPoint 1.4s ease-in-out infinite}
+.charSprite.pose-jump{animation:charPop .3s ease,charJump 1s ease-in-out infinite}
+.charSprite.pose-float{animation:charPop .35s ease,charFloat 2.4s ease-in-out infinite}
+.charSprite.pose-point .charIcon svg rect:nth-of-type(5){transform-origin:top center;animation:armPoint 1.2s ease-in-out infinite}
+.charSprite.pose-walk .charIcon svg rect:nth-of-type(1),
+.charSprite.pose-run .charIcon svg rect:nth-of-type(1){transform-origin:top center;animation:legSwingA .45s ease-in-out infinite}
+.charSprite.pose-walk .charIcon svg rect:nth-of-type(2),
+.charSprite.pose-run .charIcon svg rect:nth-of-type(2){transform-origin:top center;animation:legSwingB .45s ease-in-out infinite}
+.charSprite.pose-run .charIcon svg rect:nth-of-type(1),
+.charSprite.pose-run .charIcon svg rect:nth-of-type(2){animation-duration:.28s}
+.card{background:#151d38;border:1px solid #3d4775;border-radius:16px;padding:20px;margin:15px 0}
+.episodeTitle{color:#d7b5ff;font-size:25px;margin:8px 0}
+.arc{color:#a99bcf;font-size:13px;text-transform:uppercase;letter-spacing:2px}
+.story{font-size:17px;line-height:1.7;color:#e4e6f4;white-space:pre-line}
+.dialogue{background:#222b4c;border-left:4px solid #a879ff;border-radius:8px;padding:14px;margin-top:15px;line-height:1.8;white-space:pre-line}
+.controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}
+.controls button{flex:1;min-width:110px}
+.progress{height:8px;background:#252d4a;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:linear-gradient(90deg,#8d57ff,#ed8cff);width:1%}
+.small{color:#aeb5d2;font-size:13px}
+#episodeList{display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));gap:7px;margin-top:15px}
+#episodeList button{padding:9px 4px;font-size:13px}
+#episodeList button.active{background:#8751d6;border-color:#e4c4ff}
+footer{text-align:center;padding:25px;color:#aaa}
+@media(max-width:600px){.scene{height:260px}.sceneEmoji{font-size:68px}.card{padding:14px}.story{font-size:15px}}
+
+/* Lock Screen Overlay */
+#lockScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#080d20 0%,#1f1042 50%,#0b1026 100%);display:flex;justify-content:center;align-items:center;padding:20px;transition:opacity .4s ease,visibility .4s ease}
+#lockScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.lockBox{background:#151d38;border:2px solid #9d62ff;border-radius:18px;padding:34px 26px;max-width:390px;width:100%;text-align:center;box-shadow:0 0 40px rgba(157,98,255,.35)}
+.lockBox.shake{animation:lockShake .4s ease}
+@keyframes lockShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.lockIcon{font-size:52px;margin-bottom:8px;filter:drop-shadow(0 0 12px #b88aff)}
+.lockTitle{font-size:26px;color:#d9baff;letter-spacing:2px;margin:4px 0}
+.lockSub{font-size:12px;color:#a99bcf;letter-spacing:3px;text-transform:uppercase;margin-bottom:18px}
+.lockPrompt{font-size:14px;color:#c9c6df;margin-bottom:14px}
+.lockInput{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #7354bd;background:#0d1329;color:#fff;font-size:18px;text-align:center;letter-spacing:6px;outline:none;margin-bottom:12px}
+.lockInput:focus{border-color:#d9baff;box-shadow:0 0 12px rgba(184,138,255,.35)}
+.lockBtn{width:100%;padding:12px;border-radius:10px;border:1px solid #b88aff;background:linear-gradient(90deg,#6b3dc4,#9d62ff);color:#fff;font-size:16px;font-weight:bold;cursor:pointer;letter-spacing:1px}
+.lockBtn:hover{background:linear-gradient(90deg,#7c4ad6,#b07aff)}
+.lockError{color:#ff7b9c;font-size:13px;min-height:20px;margin-top:10px}
+.accessBadge{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:1px;border:1px solid #7354bd;background:#20294a;color:#d9baff}
+.accessBadge.special{border-color:#ffd166;background:linear-gradient(90deg,#3d2b00,#5e4300);color:#ffe299;box-shadow:0 0 10px rgba(255,209,102,.25)}
+.accessBadge.normal{border-color:#7354bd;background:#222b4c;color:#c9c6df}
+#episodeList button.locked{opacity:.45;background:#11172d;border-color:#2c3559;color:#8088a8}
+#episodeList button.locked:hover{opacity:.75;background:#1b2342}
+</style>
+</head>
+<body>
+<div id="lockScreen">
+<div class="lockBox" id="lockBox">
+<div class="lockIcon">🔒</div>
+<h2 class="lockTitle">THE WEIRD TOWN</h2>
+<div class="lockSub">SEASON 2 • LOCKED</div>
+<div class="lockPrompt">Enter passcode to unlock</div>
+<input type="password" id="lockInput" class="lockInput" placeholder="••••••" autocomplete="off" onkeydown="if(event.key==='Enter')unlockApp()">
+<button class="lockBtn" onclick="unlockApp()">Unlock</button>
+<div class="lockError" id="lockError"></div>
+</div>
+</div>
+
+<header>
+<h1>THE WEIRD TOWN</h1>
+<p>SEASON 2: THE EYE BEYOND THE SKY</p>
+<p>100 Episodes • Mystery • Adventure • Supernatural</p>
+</header>
+
+<div class="container">
+<div class="top">
+<div>
+<strong>📖 STORY MODE</strong>
+<div class="small">Explore the mysteries of Darkwood</div>
+<div id="accessBadge" class="accessBadge" style="display:none"></div>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<select id="arcSelect" onchange="chooseArc(this.value)">
+<option value="0">Arc 1 - The Eye Opens</option>
+<option value="1">Arc 2 - The Other Darkwood</option>
+<option value="2">Arc 3 - The First Visitor</option>
+<option value="3">Arc 4 - The Lost Powers</option>
+<option value="4">Arc 5 - The City Above</option>
+<option value="5">Arc 6 - The Memory War</option>
+<option value="6">Arc 7 - The World Breaks</option>
+<option value="7">Arc 8 - The Truth About Zara</option>
+<option value="8">Arc 9 - The Last Battle</option>
+<option value="9">Arc 10 - The New Beginning</option>
+</select>
+<button onclick="lockApp()" title="Lock app">🔒 Lock</button>
+</div>
+</div>
+
+<div class="scene">
+<div class="stars"></div>
+<div class="mountain m1"></div>
+<div class="mountain m2"></div>
+<div class="town">
+<div class="house"><div class="window"></div></div>
+<div class="house"><div class="window"></div></div>
+<div class="house"><div class="window"></div></div>
+<div class="house"><div class="window"></div></div>
+<div class="house"><div class="window"></div></div>
+</div>
+<div class="sceneLabel" id="sceneLabel">WELCOME TO DARKWOOD</div>
+<div class="sceneEmoji" id="sceneEmoji">👁️</div>
+<div class="sceneChars" id="sceneChars"></div>
+</div>
+
+<div class="card">
+<div class="arc" id="arcName">ARC 1 • THE EYE OPENS</div>
+<div class="small" id="epNumber">EPISODE 1 OF 100</div>
+<h2 class="episodeTitle" id="epTitle">The Eye Returns</h2>
+<div class="story" id="story"></div>
+<div class="dialogue" id="dialogue"></div>
+</div>
+
+<div class="progress"><div id="progressBar"></div></div>
+<div class="small" id="progressText">1% completed</div>
+
+<div class="controls">
+<button onclick="previous()">← Previous</button>
+<button onclick="speak()">🔊 Read Story</button>
+<button onclick="next()">Next →</button>
+</div>
+
+<div class="card">
+<strong>🎬 EPISODE SELECTOR</strong>
+<div class="small">Choose any episode to watch its story.</div>
+<div id="episodeList"></div>
+</div>
+
+<div class="card">
+<strong>🌟 CHARACTERS</strong>
+<p>🧑 Aarav - Brave and curious</p>
+<p>🧠 Misha - Intelligent mystery solver</p>
+<p>🍔 Bunty - Funny and always hungry</p>
+<p>🔮 Zara - A mysterious girl from the future</p>
+<p>🧓 Mr. D'Souza - The secretive shopkeeper</p>
+<p>👤 The Hollow - A mysterious former enemy</p>
+<p>👁️ The First Visitor - An ancient creator</p>
+</div>
+</div>
+<footer>THE WEIRD TOWN • SEASON 2<br>Every mystery has another mystery inside it.</footer>
+
+<script>
+const arcs=[
+"THE EYE OPENS","THE OTHER DARKWOOD","THE FIRST VISITOR",
+"THE LOST POWERS","THE CITY ABOVE","THE MEMORY WAR",
+"THE WORLD BREAKS","THE TRUTH ABOUT ZARA","THE LAST BATTLE",
+"THE NEW BEGINNING"
+];
+
+const episodeEmojis=[
+// Arc 1 - The Eye Opens (1-10)
+"👁️","⚠️","🌧️","🌑","📢","💧","🔮","🏚️","🕰️","⏳",
+// Arc 2 - The Other Darkwood (11-20)
+"🚪","🪞","😈","👥","👧","🌀","🛣️","🚌","🔴","🏃",
+// Arc 3 - The First Visitor (21-30)
+"👣","📖","❓","🌲","🪨","🏛️","📡","👤","🤝","🤚",
+// Arc 4 - The Lost Powers (31-40)
+"⏱️","👁️‍🗨️","💪","⌛","🥷","🎭","🧓","🧪","⚡","☁️",
+// Arc 5 - The City Above (41-50)
+"🏙️","🚂","🌤️","👑","📜","⛓️","🙈","⚔️","💔","🌫️",
+// Arc 6 - The Memory War (51-60)
+"🤔","🧠","👶","🏠","🍪","💭","📼","🌐","🤫","💥",
+// Arc 7 - The World Breaks (61-70)
+"⚡","🎈","🔁","👣","📻","❤️","🫀","🖤","🕳️","🌑",
+// Arc 8 - The Truth About Zara (71-80)
+"🌌","🕰️","🧓","💻","🥪","🧵","🚪","👨‍👧","💞","🚫",
+// Arc 9 - The Last Battle (81-90)
+"🏚️","🌑","🪖","🧰","🔑","🏰","🚪","😢","🤝","✨",
+// Arc 10 - The New Beginning (91-100)
+"🤫","🏚️","🏗️","📓","✍️","🏪","🕵️","🪜","👁️","📺"
+];
+
+const episodes=[
+["The Eye Returns","The sky suddenly turns purple.","Aarav: Guys! Look at the sky!\nMisha: It's the giant eye again!\nBunty: Why is it looking at me?"],
+["The Warning","A strange message appears on the school wall.","Bunty: Who wrote this?\nMisha: It says RUN.\nMr. D'Souza: Then you should run."],
+["The Girl in the Rain","A mysterious girl appears outside their window.","Zara: You have ten days.\nAarav: Until what?\nZara: Until everything ends."],
+["The Missing Moon","The moon suddenly disappears.","Bunty: Who stole the moon?\nMisha: Something bigger than the sky."],
+["The Watcher's Voice","A giant voice echoes across Darkwood.","Watcher: I HAVE FOUND YOU.\nAarav: Found who?"],
+["The Black Rain","Black rain begins falling.","Misha: Don't touch those drops!\nBunty: Oops."],
+["Zara's Secret","Aarav asks Zara who she really is.","Aarav: Who are you really?\nZara: I'm you, from another timeline."],
+["The Empty Streets","Everyone in town suddenly disappears.","Bunty: Where is everybody?\nMisha: I think we're the only ones left."],
+["The Clock Tower","The clock tower starts running backwards.","Aarav: Time is reversing!\nZara: No. Someone is rewinding it."],
+["Ten Days Left","A giant countdown appears in the sky.","Watcher: TEN DAYS.\nMr. D'Souza: It's finally begun."],
+
+["The Hidden Door","Misha discovers a secret door in the forest.","Misha: This wasn't here yesterday.\nBunty: Maybe it leads to a restaurant!"],
+["The Mirror Town","They enter a strange copy of Darkwood.","Aarav: Everything looks backwards!\nZara: Welcome to the other Darkwood."],
+["Evil Bunty","Another Bunty appears.","Bunty: Why is he dressed better than me?\nEvil Bunty: Because I'm smarter."],
+["The Other Aarav","A dark version of Aarav approaches.","Other Aarav: You're not supposed to exist.\nAarav: Neither are you!"],
+["Misha's Double","Misha meets another version of herself.","Misha: Who are you?\nOther Misha: The one who solved the mystery."],
+["The Broken Portal","The portal begins collapsing.","Aarav: Everybody jump!\nBunty: WAIT! I LEFT MY SANDWICH!"],
+["The Forgotten Street","They discover a street with no buildings.","Zara: Never enter this street.\nBunty: Why?\nThe street sign whispers his name."],
+["The Shadow Bus","An empty black bus stops.","Driver: Destination?\nMisha: Home.\nDriver: There is no home."],
+["The Red Sun","A red sun rises over the town.","Aarav: That's definitely not our sun.\nZara: It's their warning."],
+["Escape From Other Darkwood","They escape through the portal.","Bunty: Finally! Home!\nMr. D'Souza: Are you sure?"],
+
+["The Ancient Footprint","A giant footprint appears in the forest.","Misha: This is older than Darkwood.\nAarav: Then who made it?"],
+["The First Book","Mr. D'Souza opens an ancient book.","Mr. D'Souza: The First Visitor created Darkwood.\nBunty: Can it create pizza?"],
+["The Forgotten Name","They search for the First Visitor's name.","Aarav: What's its real name?\nMr. D'Souza: It has no name."],
+["The Talking Trees","The trees begin whispering.","Tree: HE IS COMING.\nBunty: Even trees are dramatic now?"],
+["The Stone Door","A giant stone door opens underground.","Misha: There's something behind it.\nAarav: Let's hope it's friendly."],
+["The Ancient Room","Strange symbols glow on the walls.","Zara: This is where everything began.\nMisha: Then we're going to find answers."],
+["The First Visitor's Message","A hologram suddenly appears.","Voice: I BUILT THIS WORLD.\nBunty: Then fix it!"],
+["The Hollow Returns","A dark shadow rises behind them.","The Hollow: You shouldn't have awakened me.\nAarav: You're back?"],
+["Enemy or Friend?","The Hollow offers mysterious help.","Aarav: Are you helping us?\nThe Hollow: I'm helping myself."],
+["The Visitor Awakens","The ground shakes violently.","Misha: Something just woke up.\nA giant hand rises from underground."],
+
+["Aarav's Power","Aarav accidentally freezes time.","Aarav: Did I just do that?\nBunty: Do it again! I dropped my burger!"],
+["Misha's Vision","Misha suddenly sees the future.","Misha: Bunty! Don't eat that!\nBunty: Too late."],
+["Bunty's Power","Bunty accidentally lifts a giant rock.","Bunty: I'm... strong?\nAarav: Apparently!"],
+["Zara's Countdown","Zara explains that she can see the future.","Zara: I can see the future.\nMisha: Then tell us how we win!\nZara: We don't."],
+["The Power Thief","A masked figure steals Aarav's power.","Aarav: HEY! GIVE IT BACK!\nThe figure disappears."],
+["The Masked Figure","The masked figure removes its mask.","Misha: That's impossible!\nAarav: Who is it?"],
+["Mr. D'Souza's Past","Mr. D'Souza reveals his secret.","Aarav: You knew all along?\nMr. D'Souza: I created the first portal."],
+["The Secret Experiment","A hidden laboratory opens.","Misha: You experimented on the town?\nMr. D'Souza: To save it."],
+["The Power Returns","The three friends combine their powers.","Zara: That's not supposed to happen.\nAarav: Maybe we're special."],
+["The New Threat","A dark figure appears in the clouds.","Watcher: THE CREATOR HAS ARRIVED.\nZara: We're too late."],
+
+["The Floating City","A mysterious city appears above Darkwood.","Bunty: Is that a flying city?\nMisha: How is it even possible?"],
+["The Sky Train","A train flies through the clouds.","Bunty: Where are the tracks?\nAarav: That's the problem."],
+["The Cloud People","Strange people descend from the sky.","Leader: Darkwood must be erased.\nAarav: You'll have to get through us first!"],
+["The Sky King","A crowned figure appears.","King: You have awakened the wrong world.\nMisha: Who are you?"],
+["The Royal Secret","The King reveals his family secret.","Aarav: Why are you afraid of the First Visitor?\nKing: Because it is my father."],
+["The Sky Prison","The friends are trapped in floating cells.","Bunty: I knew flying was dangerous.\nMisha: Can you stop eating for five seconds?"],
+["The Invisible Escape","Misha discovers a strange escape trick.","Misha: Everyone close your eyes.\nThe walls disappear."],
+["The Sky Battle","The floating city begins falling.","Zara: We have to save both worlds!\nBunty: Can we save lunch first?"],
+["The King's Choice","The King makes a difficult decision.","King: I choose Darkwood.\nHe destroys his own crown."],
+["The Falling City","The city disappears into the clouds.","Aarav: We saved it!\nMr. D'Souza: No. You released it."],
+
+["Forgotten Friends","Bunty suddenly forgets Aarav and Misha.","Bunty: Who are you?\nAarav: Very funny, Bunty.\nBunty: I'm serious."],
+["The Memory Collector","A creature steals people's memories.","Misha: It's feeding on our past!\nAarav: How do we stop it?"],
+["The First Memory","Aarav sees himself as a baby.","Aarav: Why am I seeing this?\nZara: Your first memory is being changed."],
+["Zara's Childhood","Zara sees a familiar house.","Zara: I remember this place.\nMisha: You've been here before?"],
+["The Forgotten Shopkeeper","Mr. D'Souza forgets everything.","Mr. D'Souza: Who am I?\nBunty: You're the guy who sells biscuits!"],
+["The Memory Room","Thousands of glowing memories float around them.","Misha: These are everyone's memories!\nAarav: We have to save them!"],
+["The Real Past","A hidden recording begins playing.","Voice: Darkwood was never a real town.\nBunty: Wait... WHAT?"],
+["The Created World","The friends question their existence.","Bunty: So we're imaginary?\nZara: Not exactly.\nMisha: Then what are we?"],
+["The First Lie","Mr. D'Souza admits he hid the truth.","Mr. D'Souza: I hid the truth from you.\nAarav: What truth?"],
+["The Memory Ends","The memory room explodes with light.","Watcher: NOW YOU KNOW.\nMisha: Know what?"],
+
+["The Cracked Sky","Cracks spread across the sky.","Misha: Reality is breaking!\nBunty: Can someone repair the sky?"],
+["The Floating Houses","Houses begin floating into the air.","Bunty: Can my house float to the bakery?\nAarav: Focus, Bunty!"],
+["The Time Loop","The same morning repeats.","Aarav: We've done this before!\nMisha: We're trapped in a time loop."],
+["The Invisible Monster","Footsteps approach them.","Bunty: I can't see it!\nMisha: It can see you."],
+["The Last Broadcast","A radio turns on by itself.","Radio: EVACUATE DARKWOOD.\nAarav: Who's sending this?"],
+["The Town's Heart","A glowing heart beats beneath Darkwood.","Zara: Darkwood is alive.\nBunty: Our town has a heart?"],
+["The Heartbeat","The heartbeat suddenly stops.","Aarav: No! The town is dying!\nMisha: We need to restart it!"],
+["The Hollow's Sacrifice","The Hollow offers its power.","The Hollow: Take my power.\nMisha: Why would you help us?\nThe Hollow: Because I was once you."],
+["The Final Portal","A giant portal opens.","Zara: One of us must stay behind.\nBunty: Please don't say me."],
+["The Disappearance","Darkwood suddenly vanishes.","Bunty: Guys... where did our town go?\nOnly darkness remains."],
+
+["The Empty World","The friends stand in a dark empty world.","Aarav: Is this the end?\nZara: Not yet."],
+["Zara's Real Identity","Zara reveals where she comes from.","Zara: I'm not from another timeline.\nMisha: Then where?\nZara: I'm from the future."],
+["The Future Aarav","An older Aarav appears.","Future Aarav: Don't trust me.\nAarav: Why?\nFuture Aarav: Because I destroyed Darkwood."],
+["The Future Misha","A hologram shows an older Misha.","Future Misha: The First Visitor wins.\nMisha: Then we'll change the future."],
+["The Future Bunty","An older Bunty appears holding a sandwich.","Bunty: At least I survived.\nAarav: Seriously?"],
+["The Last Timeline","Zara reveals the final timeline.","Zara: This is the final timeline.\nAarav: Then we'll change it.\nMisha: Together."],
+["The Betrayal","Zara secretly opens a portal.","Misha: Zara! What are you doing?\nZara: I'm sorry."],
+["The Visitor's Daughter","Zara reveals her connection to the Visitor.","Zara: The First Visitor is my father.\nAarav: WHAT?"],
+["The Choice","The First Visitor asks Zara to return.","First Visitor: Come home, Zara.\nZara: I already have a family."],
+["The Broken Promise","The First Visitor destroys the portal.","First Visitor: Then you will all disappear.\nMisha: We still have one chance."],
+
+["Return to Darkwood","The town reappears, badly damaged.","Bunty: Home sweet... broken home.\nAarav: At least we're back."],
+["The Army of Shadows","Dark creatures fill the streets.","Aarav: This is it.\nMisha: Stay together!"],
+["The Hollow's Army","The Hollow summons shadow creatures.","The Hollow: Darkwood stands together!\nBunty: Never thought I'd fight beside you!"],
+["The Shopkeeper's Weapon","Mr. D'Souza opens a secret box.","Misha: What's inside?\nMr. D'Souza: The last key."],
+["The Three Keys","Three keys begin glowing.","Zara: Only together can they stop him.\nAarav: Then let's do it."],
+["The First Visitor's Castle","A giant castle appears above the clouds.","Aarav: That's where it lives.\nBunty: Does it have a kitchen?"],
+["The Final Door","The final door opens by itself.","Voice: WELCOME, CHILDREN.\nMisha: How does it know we're here?"],
+["The Truth of the Creator","The First Visitor explains its past.","First Visitor: I made Darkwood to escape loneliness.\nBunty: You destroyed it because you were lonely?"],
+["The Final Choice","The First Visitor gives them an ultimatum.","First Visitor: Join me, or lose everything.\nAarav: We choose each other."],
+["The Last Fight","The three friends combine their powers.","Misha: NOW!\nA huge flash fills the screen."],
+
+["After the Flash","Silence. The town is still.","Bunty: Did we win?\nAarav: I think so."],
+["The Missing Creator","The castle is completely empty.","Zara: He's gone.\nMisha: But where?"],
+["The New Darkwood","The town begins rebuilding.","Mr. D'Souza: A new beginning.\nBunty: And a new bakery!"],
+["The Last Journal","Misha discovers a mysterious journal.","Misha: There's one page left.\nAarav: Read it!"],
+["The Unknown Writer","A message appears on the page.","Journal: THANK YOU FOR FREEING ME.\nAarav: Who wrote that?"],
+["The Empty Shop","Mr. D'Souza's shop is abandoned.","Bunty: Where did he go?\nMisha: Maybe he knew this was coming."],
+["The New Shopkeeper","A stranger opens the shop.","Stranger: Looking for something?\nAarav: Who are you?\nStranger: Your next problem."],
+["The Secret Under the School","A hidden staircase appears beneath the school.","Misha: This wasn't here before.\nBunty: Why is everything underground?"],
+["The Third Eye","Three glowing eyes appear in the sky.","Zara: No... there were only two.\nAarav: What does that mean?"],
+["The Next Mystery","A mysterious voice speaks from inside the screen.","Voice: YOU DEFEATED THE CREATOR.\nVoice: BUT WHO CREATED ME?\nThe three eyes open."]
+];
+
+const sceneCharacters=[
+ {name:"Aarav",match:["Aarav"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="64" width="8" height="24" rx="3" fill="#2c3e50"/>
+  <rect x="32" y="64" width="8" height="24" rx="3" fill="#2c3e50"/>
+  <ellipse cx="24" cy="89" rx="6" ry="3.5" fill="#1a1a2e"/>
+  <ellipse cx="36" cy="89" rx="6" ry="3.5" fill="#1a1a2e"/>
+  <rect x="16" y="38" width="28" height="30" rx="8" fill="#3a86ff"/>
+  <rect x="10" y="40" width="7" height="20" rx="3.5" fill="#3a86ff"/>
+  <rect x="43" y="40" width="7" height="20" rx="3.5" fill="#3a86ff"/>
+  <circle cx="13.5" cy="61" r="3.5" fill="#f1c27d"/>
+  <circle cx="46.5" cy="61" r="3.5" fill="#f1c27d"/>
+  <circle cx="30" cy="23" r="14" fill="#f1c27d"/>
+  <path d="M16 21 C16 8, 44 8, 44 21 C41 14, 34 12, 30 15 C25 11, 19 14, 16 21Z" fill="#1e1b29"/>
+  <circle cx="25" cy="24" r="2" fill="#1e1b29"/>
+  <circle cx="35" cy="24" r="2" fill="#1e1b29"/>
+  <path d="M26 30 Q30 33 34 30" stroke="#7a442d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ </svg>`},
+ {name:"Misha",match:["Misha"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <rect x="21" y="64" width="7" height="24" rx="3" fill="#2d2d44"/>
+  <rect x="32" y="64" width="7" height="24" rx="3" fill="#2d2d44"/>
+  <ellipse cx="24.5" cy="89" rx="5.5" ry="3.5" fill="#141422"/>
+  <ellipse cx="35.5" cy="89" rx="5.5" ry="3.5" fill="#141422"/>
+  <path d="M17 40 Q30 36 43 40 L45 66 L15 66 Z" fill="#ff5d8f"/>
+  <rect x="11" y="41" width="7" height="19" rx="3.5" fill="#ff5d8f"/>
+  <rect x="42" y="41" width="7" height="19" rx="3.5" fill="#ff5d8f"/>
+  <circle cx="14.5" cy="61" r="3.5" fill="#e0ac69"/>
+  <circle cx="45.5" cy="61" r="3.5" fill="#e0ac69"/>
+  <path d="M14 23 C14 9, 46 9, 46 23 L48 40 L12 40 Z" fill="#2b1d1d"/>
+  <circle cx="30" cy="23" r="13.5" fill="#e0ac69"/>
+  <path d="M16 19 C22 10, 38 10, 44 19 C38 14, 22 14, 16 19Z" fill="#2b1d1d"/>
+  <circle cx="24.5" cy="24" r="4" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+  <circle cx="35.5" cy="24" r="4" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+  <line x1="28.5" y1="24" x2="31.5" y2="24" stroke="#1f2937" stroke-width="1.5"/>
+  <circle cx="24.5" cy="24" r="1.5" fill="#1e1b29"/>
+  <circle cx="35.5" cy="24" r="1.5" fill="#1e1b29"/>
+  <path d="M26 31 Q30 33.5 34 31" stroke="#7a442d" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ </svg>`},
+ {name:"Bunty",match:["Bunty"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <rect x="19" y="65" width="9" height="23" rx="3" fill="#3b4d6b"/>
+  <rect x="32" y="65" width="9" height="23" rx="3" fill="#3b4d6b"/>
+  <ellipse cx="23.5" cy="89" rx="6.5" ry="3.5" fill="#1a1a2e"/>
+  <ellipse cx="36.5" cy="89" rx="6.5" ry="3.5" fill="#1a1a2e"/>
+  <rect x="12" y="38" width="36" height="31" rx="12" fill="#f77f00"/>
+  <rect x="6" y="42" width="8" height="19" rx="4" fill="#f77f00"/>
+  <rect x="46" y="42" width="8" height="19" rx="4" fill="#f77f00"/>
+  <circle cx="10" cy="62" r="4" fill="#f1c27d"/>
+  <circle cx="50" cy="62" r="4" fill="#f1c27d"/>
+  <circle cx="30" cy="23" r="14.5" fill="#f1c27d"/>
+  <path d="M16 19 C18 7, 42 7, 44 19 C38 14, 22 14, 16 19Z" fill="#2d1e12"/>
+  <circle cx="25" cy="23.5" r="2" fill="#1e1b29"/>
+  <circle cx="35" cy="23.5" r="2" fill="#1e1b29"/>
+  <path d="M24 29 Q30 35 36 29 Z" fill="#fff" stroke="#7a442d" stroke-width="1.2"/>
+ </svg>`},
+ {name:"Zara",match:["Zara"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <rect x="21" y="64" width="7" height="24" rx="3" fill="#24153d"/>
+  <rect x="32" y="64" width="7" height="24" rx="3" fill="#24153d"/>
+  <ellipse cx="24.5" cy="89" rx="5.5" ry="3.5" fill="#120921"/>
+  <ellipse cx="35.5" cy="89" rx="5.5" ry="3.5" fill="#120921"/>
+  <path d="M16 39 Q30 35 44 39 L47 68 L13 68 Z" fill="#7b2cbf"/>
+  <path d="M16 39 L30 50 L44 39" fill="#9d4edd" opacity=".8"/>
+  <rect x="10" y="41" width="7" height="20" rx="3.5" fill="#5a189a"/>
+  <rect x="43" y="41" width="7" height="20" rx="3.5" fill="#5a189a"/>
+  <circle cx="13.5" cy="62" r="3.5" fill="#f3d5b5"/>
+  <circle cx="46.5" cy="62" r="3.5" fill="#f3d5b5"/>
+  <path d="M14 22 C14 7, 46 7, 46 22 L47 45 L13 45 Z" fill="#190e2b"/>
+  <circle cx="30" cy="23" r="13.5" fill="#f3d5b5"/>
+  <path d="M16 20 C22 11, 38 11, 44 20 C36 15, 24 15, 16 20Z" fill="#c77dff"/>
+  <circle cx="25" cy="24" r="2.1" fill="#9d4edd"/>
+  <circle cx="35" cy="24" r="2.1" fill="#9d4edd"/>
+  <path d="M27 31 Q30 32.5 33 31" stroke="#7a442d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+ </svg>`},
+ {name:"Mr. D'Souza",match:["D'Souza"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="64" width="8" height="24" rx="3" fill="#4a4e69"/>
+  <rect x="32" y="64" width="8" height="24" rx="3" fill="#4a4e69"/>
+  <ellipse cx="24" cy="89" rx="6" ry="3.5" fill="#22223b"/>
+  <ellipse cx="36" cy="89" rx="6" ry="3.5" fill="#22223b"/>
+  <rect x="16" y="38" width="28" height="30" rx="7" fill="#6c584c"/>
+  <rect x="27" y="38" width="6" height="28" fill="#adc178"/>
+  <rect x="10" y="40" width="7" height="20" rx="3.5" fill="#6c584c"/>
+  <rect x="43" y="40" width="7" height="20" rx="3.5" fill="#6c584c"/>
+  <circle cx="13.5" cy="61" r="3.5" fill="#ddb892"/>
+  <circle cx="46.5" cy="61" r="3.5" fill="#ddb892"/>
+  <circle cx="30" cy="23" r="13.5" fill="#ddb892"/>
+  <path d="M16 19 C17 10, 43 10, 44 19 C40 15, 20 15, 16 19Z" fill="#d8dbe2"/>
+  <circle cx="25" cy="23.5" r="1.8" fill="#222"/>
+  <circle cx="35" cy="23.5" r="1.8" fill="#222"/>
+  <path d="M23 28.5 Q30 26.5 37 28.5 Q30 31.5 23 28.5Z" fill="#d8dbe2"/>
+ </svg>`},
+ {name:"The Hollow",match:["Hollow"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <path d="M16 36 Q30 28 44 36 L48 90 Q39 84 30 90 Q21 84 12 90 Z" fill="#0d0d1a" stroke="#6c6ba4" stroke-width="1.2"/>
+  <path d="M18 32 C16 10, 44 10, 42 32 Z" fill="#141428"/>
+  <circle cx="30" cy="24" r="12" fill="#05050a"/>
+  <ellipse cx="25" cy="24" rx="2.5" ry="1.8" fill="#e0aaff"/>
+  <ellipse cx="35" cy="24" rx="2.5" ry="1.8" fill="#e0aaff"/>
+ </svg>`},
+ {name:"First Visitor",match:["First Visitor","Visitor","Watcher"],svg:`<svg viewBox="0 0 60 95" xmlns="http://www.w3.org/2000/svg">
+  <path d="M12 34 L30 14 L48 34 L45 88 L30 78 L15 88 Z" fill="#1f1147" stroke="#c77dff" stroke-width="1.5"/>
+  <circle cx="30" cy="30" r="13" fill="#240046" stroke="#e0aaff" stroke-width="1.5"/>
+  <ellipse cx="30" cy="30" rx="8" ry="4.5" fill="#fff"/>
+  <circle cx="30" cy="30" r="3" fill="#9d4edd"/>
+  <circle cx="30" cy="30" r="1.4" fill="#10002b"/>
+  <path d="M22 14 L30 4 L38 14" fill="none" stroke="#ffd166" stroke-width="2" stroke-linejoin="round"/>
+ </svg>`}
+];
+
+let current=0;
+const $=id=>document.getElementById(id);
+
+const SPECIAL_CODE="987654321";
+const NORMAL_CODE="123456";
+const FIRST_OPEN_KEY="weirdTownFirstOpenDate";
+let userRole=null; // "special" or "normal"
+let maxUnlockedEpisodes=4;
+
+function getLocalMidnight(dateObj){
+ return new Date(dateObj.getFullYear(),dateObj.getMonth(),dateObj.getDate()).getTime();
+}
+
+function getTodayDateString(){
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+}
+
+function getOrInitFirstOpenDate(){
+ let stored=localStorage.getItem(FIRST_OPEN_KEY);
+ if(!stored){
+  stored=getTodayDateString();
+  localStorage.setItem(FIRST_OPEN_KEY,stored);
+ }
+ return stored;
+}
+
+function calculateNormalUnlockedCount(){
+ const firstOpenStr=getOrInitFirstOpenDate();
+ const parts=firstOpenStr.split("-").map(Number);
+ const firstOpenMidnight=new Date(parts[0],parts[1]-1,parts[2]).getTime();
+ const todayMidnight=getLocalMidnight(new Date());
+ const daysPassed=Math.max(0,Math.floor((todayMidnight-firstOpenMidnight)/86400000));
+ return Math.min(episodes.length,(daysPassed+1)*4);
+}
+
+function updateAccessUI(){
+ const badge=$("accessBadge");
+ if(userRole==="special"){
+  maxUnlockedEpisodes=episodes.length;
+  badge.style.display="inline-block";
+  badge.className="accessBadge special";
+  badge.textContent="SPECIAL USER • ALL 100 EPISODES UNLOCKED";
+ }else if(userRole==="normal"){
+  maxUnlockedEpisodes=calculateNormalUnlockedCount();
+  badge.style.display="inline-block";
+  badge.className="accessBadge normal";
+  badge.textContent=`NORMAL USER • ${maxUnlockedEpisodes}/100 UNLOCKED (4/day)`;
+ }else{
+  badge.style.display="none";
+ }
+ document.querySelectorAll("#episodeList button").forEach((b,i)=>{
+  const isLocked=userRole==="normal"&&i>=maxUnlockedEpisodes;
+  b.classList.toggle("locked",isLocked);
+  b.textContent=isLocked?`${i+1} 🔒`:`${i+1}`;
+  b.title=isLocked?`${episodes[i][0]} (Locked)`:episodes[i][0];
+ });
+}
+
+function showLockedMessage(epNum){
+ const msg=`Episode ${epNum} is locked.\n\nNormal users unlock 4 new episodes each day starting from the day they first opened the website (${maxUnlockedEpisodes}/100 currently unlocked).\n\nUnlock with the Special User code to view all 100 episodes immediately.`;
+ const err=$("lockError");
+ alert(msg);
+ if(err)err.textContent="";
+}
+
+function getCharacterPose(fullText,charName){
+ const t=fullText.toLowerCase();
+ if(charName==="The Hollow"||charName==="First Visitor")return {cls:"pose-float",label:"FLOATING"};
+ if(/\b(run|running|escape|evacuate|chase|hurry)\b/.test(t))return {cls:"pose-run",label:"RUNNING"};
+ if(/\b(jump|fly|flying|float|rise|lift)\b/.test(t))return {cls:"pose-jump",label:"JUMPING"};
+ if(/\b(look|sky|eye|see|pointing|point|watch|there|behind|above|that)\b/.test(t))return {cls:"pose-point",label:"POINTING"};
+ if(/\b(walk|enter|approach|street|forest|door|return|step|footstep|follow|discover)\b/.test(t))return {cls:"pose-walk",label:"WALKING"};
+ return {cls:"pose-walk",label:"WALKING"};
+}
+
+function render(){
+ const ep=episodes[current];
+ const arc=Math.floor(current/10);
+ $("arcName").textContent="ARC "+(arc+1)+" • "+arcs[arc];
+ $("epNumber").textContent="EPISODE "+(current+1)+" OF 100";
+ $("epTitle").textContent=ep[0];
+ $("story").textContent=ep[1];
+ $("dialogue").textContent=ep[2];
+ document.getElementById("sceneEmoji").textContent=episodeEmojis[current];
+ $("sceneLabel").textContent=ep[0].toUpperCase();
+ const fullText=ep[0]+" "+ep[1]+" "+ep[2];
+ const activeChars=sceneCharacters.filter(c=>c.match.some(k=>fullText.includes(k)));
+ $("sceneChars").innerHTML=activeChars.map(c=>{
+  const pose=getCharacterPose(fullText,c.name);
+  return `<div class="charSprite ${pose.cls}"><div class="charIcon">${c.svg}</div><div class="charName">${c.name}</div><div class="charAction">${pose.label}</div></div>`;
+ }).join("");
+ $("progressBar").style.width=((current+1))+"%";
+ $("progressText").textContent=(current+1)+" of 100 episodes completed";
+ $("arcSelect").value=arc;
+ document.querySelectorAll("#episodeList button").forEach((b,i)=>{
+ b.classList.toggle("active",i===current);
+ });
+}
+
+function unlockApp(){
+ const input=$("lockInput");
+ const error=$("lockError");
+ const box=$("lockBox");
+ const code=input.value.trim();
+ if(code===SPECIAL_CODE){
+  userRole="special";
+  updateAccessUI();
+  $("lockScreen").classList.add("hidden");
+  error.textContent="";
+  input.value="";
+  render();
+ }else if(code===NORMAL_CODE){
+  userRole="normal";
+  updateAccessUI();
+  if(current>=maxUnlockedEpisodes)current=0;
+  $("lockScreen").classList.add("hidden");
+  error.textContent="";
+  input.value="";
+  render();
+ }else{
+  error.textContent="Incorrect passcode. Try again.";
+  box.classList.remove("shake");
+  void box.offsetWidth;
+  box.classList.add("shake");
+  input.value="";
+  input.focus();
+ }
+}
+function lockApp(){
+ $("lockError").textContent="";
+ $("lockInput").value="";
+ $("lockScreen").classList.remove("hidden");
+ setTimeout(()=>$("lockInput").focus(),100);
+}
+
+function next(){
+ if(current<episodes.length-1){
+  if(userRole==="normal"&&current+1>=maxUnlockedEpisodes){
+   showLockedMessage(current+2);
+   return;
+  }
+  current++;
+  render();
+ }else{
+  showLockedMessage("end");
+ }
+}
+
+function previous(){
+ if(current>0){
+  current--;
+  render();
+ }
+}
+
+function chooseArc(n){
+ const target=Number(n)*10;
+ if(userRole==="normal"&&target>=maxUnlockedEpisodes){
+  showLockedMessage(target+1);
+  $("arcSelect").value=Math.floor(current/10);
+  return;
+ }
+ current=target;
+ render();
+}
+
+function speak(){
+ if(!("speechSynthesis" in window)){
+  return;
+ }
+ speechSynthesis.cancel();
+ const text=episodes[current][0]+". "+episodes[current][1]+". "+episodes[current][2];
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.rate=0.92;
+ msg.pitch=1.05;
+ speechSynthesis.speak(msg);
+}
+
+function buildList(){
+ const list=$("episodeList");
+ list.innerHTML="";
+ episodes.forEach((ep,i)=>{
+  const b=document.createElement("button");
+  b.textContent=i+1;
+  b.title=ep[0];
+  b.onclick=()=>{
+   if(userRole==="normal"&&i>=maxUnlockedEpisodes){
+    showLockedMessage(i+1);
+    return;
+   }
+   current=i;
+   render();
+  };
+  list.appendChild(b);
+ });
+}
+
+getOrInitFirstOpenDate();
+buildList();
+render();
+</script>
+</body>
+</html>
